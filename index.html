@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetScribe — Dalper</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #4a7c3f;
+    --verde-claro: #6aab5c;
+    --azul: #1B2D4F;
+    --azul-medio: #2d4a7a;
+    --cinza: #f4f5f2;
+    --cinza-medio: #e0e2dc;
+    --cinza-escuro: #6b7280;
+    --texto: #1a1f2e;
+    --branco: #ffffff;
+    --sombra: 0 4px 24px rgba(27,45,79,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cinza);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ─────────────────────────────── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul-medio) 50%, var(--verde) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    top: -200px; right: -200px;
+  }
+
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    bottom: -150px; left: -150px;
+  }
+
+  .login-card {
+    background: var(--branco);
+    border-radius: 16px;
+    padding: 48px 44px;
+    width: 420px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.5s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .login-logo-icon {
+    width: 44px; height: 44px;
+    background: var(--azul);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .login-logo-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--azul);
+    line-height: 1;
+  }
+
+  .login-logo-text span {
+    font-size: 11px;
+    color: var(--cinza-escuro);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .login-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--azul);
+    margin-bottom: 6px;
+  }
+
+  .login-card p {
+    font-size: 14px;
+    color: var(--cinza-escuro);
+    margin-bottom: 28px;
+  }
+
+  .field { margin-bottom: 18px; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--azul);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--cinza-medio);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--texto);
+    background: var(--cinza);
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+  }
+
+  .field input:focus {
+    border-color: var(--verde);
+    background: var(--branco);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: var(--azul);
+    color: var(--branco);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn-login:hover { background: var(--azul-medio); }
+  .btn-login:active { transform: scale(0.98); }
+
+  .login-error {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #dc2626;
+    display: none;
+  }
+
+  /* ── APP ───────────────────────────────── */
+  #app { display: none; }
+
+  /* Header */
+  .header {
+    background: var(--azul);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+
+  .header-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .header-brand-icon {
+    width: 36px; height: 36px;
+    background: var(--verde);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .header-brand h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--branco);
+    letter-spacing: 0.3px;
+  }
+
+  .header-brand span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .header-user {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .btn-logout {
+    padding: 7px 16px;
+    background: rgba(255,255,255,0.1);
+    color: var(--branco);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-logout:hover { background: rgba(255,255,255,0.2); }
+
+  /* Main */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: var(--sombra);
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.2s; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.azul { background: #EEF2F8; }
+  .stat-icon.verde { background: #f0f7ee; }
+  .stat-icon.amarelo { background: #fffbeb; }
+
+  .stat-info p { font-size: 12px; color: var(--cinza-escuro); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-info h3 { font-size: 28px; font-weight: 600; color: var(--azul); line-height: 1.2; }
+
+  /* Search */
+  .search-row {
+    display: flex; gap: 12px; margin-bottom: 24px;
+    animation: fadeIn 0.4s ease 0.3s both;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 11px 16px;
+    border: 1.5px solid var(--cinza-medio);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--branco);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--verde); }
+
+  /* Section title */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--azul);
+    margin-bottom: 16px;
+    animation: fadeIn 0.4s ease 0.4s both;
+  }
+
+  /* Meetings list */
+  .meetings-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .meeting-card {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    animation: fadeIn 0.4s ease both;
+    border-left: 4px solid transparent;
+  }
+
+  .meeting-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(27,45,79,0.14);
+    border-left-color: var(--verde);
+  }
+
+  .meeting-info { flex: 1; }
+
+  .meeting-titulo {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--azul);
+    margin-bottom: 4px;
+  }
+
+  .meeting-resumo {
+    font-size: 13px;
+    color: var(--cinza-escuro);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .meeting-meta {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-positivo { background: #f0f7ee; color: var(--verde); }
+  .badge-neutro   { background: #EEF2F8; color: var(--azul); }
+  .badge-negativo { background: #fef2f2; color: #dc2626; }
+  .badge-misto    { background: #fffbeb; color: #d97706; }
+  .badge-data     { background: var(--cinza); color: var(--cinza-escuro); }
+
+  .meeting-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0;
+  }
+
+  .meeting-data { font-size: 12px; color: var(--cinza-escuro); white-space: nowrap; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--cinza-escuro);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 18px; color: var(--azul); margin-bottom: 6px; }
+
+  /* Loading */
+  .loading {
+    text-align: center; padding: 60px;
+    color: var(--cinza-escuro); font-size: 14px;
+  }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--cinza-medio);
+    border-top-color: var(--verde);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MODAL ─────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(27,45,79,0.5);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--branco);
+    border-radius: 16px;
+    width: 100%; max-width: 760px;
+    margin: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    background: var(--azul);
+    padding: 28px 32px;
+    position: relative;
+  }
+
+  .modal-header-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .modal-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--branco);
+    margin-bottom: 8px;
+  }
+
+  .modal-header-meta {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.1);
+    border: none; border-radius: 6px;
+    color: var(--branco); font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.2); }
+
+  .modal-body { padding: 32px; }
+
+  .modal-section { margin-bottom: 28px; }
+
+  .modal-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--azul);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--cinza-medio);
+  }
+
+  .modal-resumo {
+    font-size: 14px;
+    color: var(--texto);
+    line-height: 1.7;
+  }
+
+  .temas-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tema-tag {
+    padding: 5px 12px;
+    background: #EEF2F8;
+    color: var(--azul);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .participantes-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .participante-tag {
+    padding: 5px 12px;
+    background: #f0f7ee;
+    color: var(--verde);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .modal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .modal-table th {
+    background: var(--azul);
+    color: var(--branco);
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .modal-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--cinza-medio);
+    color: var(--texto);
+    vertical-align: top;
+  }
+
+  .modal-table tr:nth-child(even) td { background: var(--cinza); }
+
+  .proximos-passos {
+    font-size: 14px;
+    color: var(--texto);
+    line-height: 1.7;
+    padding: 14px 16px;
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .transcricao-box {
+    font-size: 12px;
+    color: var(--cinza-escuro);
+    line-height: 1.7;
+    background: var(--cinza);
+    padding: 16px;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  .modal-footer {
+    padding: 20px 32px;
+    background: var(--cinza);
+    border-top: 1px solid var(--cinza-medio);
+    display: flex; justify-content: flex-end;
+  }
+
+  .btn-fechar {
+    padding: 10px 24px;
+    background: var(--azul);
+    color: var(--branco);
+    border: none; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-fechar:hover { background: var(--azul-medio); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: 1fr; }
+    .main { padding: 20px 16px; }
+    .login-card { width: 100%; margin: 16px; padding: 32px 24px; }
+    .modal-body { padding: 20px; }
+    .modal-header { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🎙️</div>
+      <div class="login-logo-text">
+        <h1>MeetScribe</h1>
+        <span>Dalper · Comercial</span>
+      </div>
+    </div>
+    <h2>Bem-vindo</h2>
+    <p>Acesse para visualizar as atas de reunião</p>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="senha-input" placeholder="Digite a senha" onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <button class="btn-login" onclick="login()">Entrar</button>
+    <div class="login-error" id="login-error">Senha incorreta. Tente novamente.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-brand-icon">🎙️</div>
+      <div>
+        <h1>MeetScribe</h1>
+        <span>Dalper · Comercial</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-user">João Dalben</span>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon azul">📋</div>
+        <div class="stat-info">
+          <p>Total de reuniões</p>
+          <h3 id="stat-total">—</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon verde">✅</div>
+        <div class="stat-info">
+          <p>Este mês</p>
+          <h3 id="stat-mes">—</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amarelo">⚡</div>
+        <div class="stat-info">
+          <p>Última reunião</p>
+          <h3 id="stat-ultima">—</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input class="search-input" id="search-input" placeholder="🔍  Buscar por título ou participante..." oninput="filtrar()">
+    </div>
+
+    <div class="section-title">Reuniões Gravadas</div>
+
+    <div id="meetings-container">
+      <div class="loading">
+        <div class="spinner"></div>
+        Carregando reuniões...
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)fecharModal()">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+      <div class="modal-header-label">Ata de Reunião</div>
+      <h2 id="modal-titulo">—</h2>
+      <div class="modal-header-meta" id="modal-meta">—</div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-fechar" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SENHA = 'Dp221533@';
+  const SUPABASE_URL = 'https://utgifyebfpzfmqopupxb.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0Z2lmeWViZnB6Zm1xb3B1cHhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NzQxODcsImV4cCI6MjA5NTU1MDE4N30.Q2FIFyQaxJ_pNJzaB_jTpGWqZ8N-fJ8zXHI56p2m8E0';
+
+  let reunioes = [];
+
+  function login() {
+    const val = document.getElementById('senha-input').value;
+    if (val === SENHA) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      carregarReunioes();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+      document.getElementById('senha-input').value = '';
+      document.getElementById('senha-input').focus();
+    }
+  }
+
+  function logout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('senha-input').value = '';
+  }
+
+  async function carregarReunioes() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/meetings?select=*&order=created_at.desc`, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      reunioes = await res.json();
+      renderStats();
+      renderReunioes(reunioes);
+    } catch(e) {
+      document.getElementById('meetings-container').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">⚠️</div>
+          <h3>Erro ao carregar reuniões</h3>
+          <p>${e.message}</p>
+        </div>`;
+    }
+  }
+
+  function renderStats() {
+    document.getElementById('stat-total').textContent = reunioes.length;
+    const agora = new Date();
+    const mesAtual = reunioes.filter(r => {
+      const d = new Date(r.created_at);
+      return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear();
+    }).length;
+    document.getElementById('stat-mes').textContent = mesAtual;
+    if (reunioes.length > 0) {
+      const d = new Date(reunioes[0].created_at);
+      document.getElementById('stat-ultima').textContent = d.toLocaleDateString('pt-BR', {day:'2-digit', month:'short'});
+    } else {
+      document.getElementById('stat-ultima').textContent = '—';
+    }
+  }
+
+  function filtrar() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const filtradas = reunioes.filter(r => {
+      const titulo = (r.title || '').toLowerCase();
+      const resumo = (r.summary || '').toLowerCase();
+      const participantes = JSON.stringify(r.participants_mentioned || []).toLowerCase();
+      return titulo.includes(q) || resumo.includes(q) || participantes.includes(q);
+    });
+    renderReunioes(filtradas);
+  }
+
+  function renderReunioes(lista) {
+    const container = document.getElementById('meetings-container');
+    if (!lista.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>Nenhuma reunião encontrada</h3>
+          <p>As reuniões gravadas aparecerão aqui.</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = `<div class="meetings-list">${lista.map((r, i) => {
+      const data = new Date(r.created_at);
+      const dataStr = data.toLocaleDateString('pt-BR', {day:'2-digit', month:'short', year:'numeric'});
+      const hora = data.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+      const tom = r.sentiment || 'neutro';
+      const resumo = r.summary || 'Sem resumo disponível.';
+      return `
+        <div class="meeting-card" style="animation-delay:${i*0.05}s" onclick="abrirModal('${r.id}')">
+          <div class="meeting-info">
+            <div class="meeting-titulo">${r.title || 'Sem título'}</div>
+            <div class="meeting-resumo">${resumo}</div>
+            <div class="meeting-meta">
+              <span class="badge badge-${tom}">${tom}</span>
+              <span class="badge badge-data">📅 ${dataStr} · ${hora}</span>
+              ${(r.participants_mentioned||[]).slice(0,3).map(p=>`<span class="badge badge-data">👤 ${p}</span>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }).join('')}</div>`;
+  }
+
+  function abrirModal(id) {
+    const r = reunioes.find(x => x.id == id);
+    if (!r) return;
+    const data = new Date(r.created_at);
+    const dataStr = data.toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'});
+    const hora = data.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('modal-titulo').textContent = r.title || 'Sem título';
+    document.getElementById('modal-meta').textContent = `${dataStr} · ${hora} · ${r.recorded_by || ''} · Tom: ${r.sentiment || 'neutro'}`;
+
+    let body = '';
+
+    // Participantes
+    const parts = r.participants_mentioned || [];
+    if (parts.length) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Participantes</div>
+        <div class="participantes-list">${parts.map(p=>`<span class="participante-tag">👤 ${p}</span>`).join('')}</div>
+      </div>`;
+    }
+
+    // Resumo
+    body += `<div class="modal-section">
+      <div class="modal-section-title">Resumo Executivo</div>
+      <div class="modal-resumo">${r.summary || 'Sem resumo.'}</div>
+    </div>`;
+
+    // Temas
+    const temas = r.topics || [];
+    if (temas.length) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Temas Discutidos</div>
+        <div class="temas-list">${temas.map(t=>`<span class="tema-tag">${t}</span>`).join('')}</div>
+      </div>`;
+    }
+
+    // Decisões
+    const decisoes = r.decisions || [];
+    if (decisoes.length) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Decisões Tomadas</div>
+        <table class="modal-table">
+          <tr><th>Decisão</th><th>Contexto</th></tr>
+          ${decisoes.map(d=>`<tr><td>${d.decisao||''}</td><td>${d.contexto||''}</td></tr>`).join('')}
+        </table>
+      </div>`;
+    }
+
+    // Ações futuras
+    const acoes = r.action_items || [];
+    if (acoes.length) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Ações Futuras</div>
+        <table class="modal-table">
+          <tr><th>Ação</th><th>Responsável</th><th>Prazo</th></tr>
+          ${acoes.map(a=>`<tr><td>${a.acao||''}</td><td>${a.responsavel||'—'}</td><td>${a.prazo||'—'}</td></tr>`).join('')}
+        </table>
+      </div>`;
+    }
+
+    // Próximos passos
+    if (r.next_steps) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Próximos Passos</div>
+        <div class="proximos-passos">${r.next_steps}</div>
+      </div>`;
+    }
+
+    // Transcrição
+    if (r.full_transcription) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Transcrição</div>
+        <div class="transcricao-box">${r.full_transcription}</div>
+      </div>`;
+    }
+
+    // Drive link
+    if (r.audio_url) {
+      body += `<div class="modal-section">
+        <div class="modal-section-title">Áudio</div>
+        <a href="${r.audio_url}" target="_blank" style="color:var(--verde);font-size:14px;font-weight:500;">🎵 Ouvir no Google Drive</a>
+      </div>`;
+    }
+
+    document.getElementById('modal-body').innerHTML = body;
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function fecharModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+</body>
+</html>
