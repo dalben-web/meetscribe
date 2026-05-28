@@ -374,6 +374,23 @@
 
   .meeting-data { font-size: 12px; color: var(--cinza-escuro); white-space: nowrap; }
 
+  .btn-excluir {
+    opacity: 0;
+    background: none;
+    border: 1px solid #fca5a5;
+    color: #dc2626;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s, background 0.2s;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+  .meeting-card:hover .btn-excluir { opacity: 1; }
+  .btn-excluir:hover { background: #fef2f2; }
+
   .empty-state {
     text-align: center; padding: 60px 20px;
     color: var(--cinza-escuro);
@@ -772,6 +789,7 @@
               ${(r.participants_mentioned||[]).slice(0,3).map(p=>`<span class="badge badge-data">👤 ${p}</span>`).join('')}
             </div>
           </div>
+          <button class="btn-excluir" onclick="event.stopPropagation();excluir('${r.id}')" title="Excluir">🗑️</button>
         </div>`;
     }).join('')}</div>`;
   }
@@ -862,6 +880,28 @@
     document.getElementById('modal-body').innerHTML = body;
     document.getElementById('modal-overlay').classList.add('open');
     document.body.style.overflow = 'hidden';
+  }
+
+  async function excluir(id) {
+    if (!confirm('Excluir esta reunião? Esta ação não pode ser desfeita.')) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/meetings?id=eq.${id}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+        }
+      });
+      if (res.ok) {
+        reunioes = reunioes.filter(r => r.id != id);
+        renderStats();
+        renderReunioes(reunioes);
+      } else {
+        alert('Erro ao excluir. Tente novamente.');
+      }
+    } catch(e) {
+      alert('Erro: ' + e.message);
+    }
   }
 
   function fecharModal() {
